@@ -15,6 +15,18 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png" sizes="180x180">
 <link rel="manifest" href="manifest.json">
+<script>
+  /* 화면 오류 수집(검증용) — 콘솔 에러·리소스 실패를 모아 둡니다 */
+  window.__sunnyErrors = [];
+  window.addEventListener("error", function(e){
+    var t = e.target;
+    var msg = e.message || (t && t.tagName ? "resource load failed: " + t.tagName + " " + (t.src || t.href || "") : String(e.error || "unknown"));
+    window.__sunnyErrors.push({ type: "error", message: msg, source: (e.filename || "") + ":" + (e.lineno || 0) });
+  }, true);
+  window.addEventListener("unhandledrejection", function(e){
+    window.__sunnyErrors.push({ type: "rejection", message: String((e.reason && e.reason.message) || e.reason) });
+  });
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
