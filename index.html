@@ -575,8 +575,22 @@
   /* ---------- load ---------- */
   var refreshBtn = $("refreshBtn");
   var loading = false;
+  var baseWeather = null;   /* daily.json 아침 날씨(미세먼지·옷차림·내일) — 실시간값을 얹을 바탕 */
+  var liveWxAt = 0;         /* 실시간 날씨를 마지막으로 받은 시각 */
 
   function setStamp(text){ $("stamp").textContent = text; }
+
+  /* 화면을 오래 켜 둔 채 돌아왔을 때 날씨만 다시 받아옵니다 */
+  function refreshLiveWeather(){
+    if (!baseWeather) return;
+    fetchLiveWeather().then(function(live){
+      if (!live) return;
+      liveWxAt = Date.now();
+      renderWeather(baseWeather, live);
+    }).catch(function(err){
+      if (window.console && console.info) console.info("[써니 데일리] 실시간 날씨 갱신 실패:", err && err.message);
+    });
+  }
 
   function load(manual){
     if (loading) return;
@@ -597,13 +611,17 @@
         return res.json();
       })
       .then(function(d){
+        baseWeather = d.weather || null;
         if (d.weather) renderWeather(d.weather, null);
         if (d.news) renderNews(d.news);
         if (d.schedule) renderPlan(d.schedule);
         var when = d.updated_at ? fmtStamp(d.updated_at) : fmtStamp(new Date().toISOString());
         setStamp("마지막 업데이트 · " + when);
         return liveP.then(function(live){
-          if (live && d.weather) renderWeather(d.weather, live);
+          if (live && d.weather) {
+            liveWxAt = Date.now();
+            renderWeather(d.weather, live);
+          }
         });
       })
       .catch(function(err){
@@ -645,12 +663,16 @@
   refreshBtn.addEventListener("click", function(){ load(true); });
   load(false);
 
-  /* 돌아왔을 때 30분 넘게 지났으면 조용히 새로 불러오기 */
+  /* 돌아왔을 때: 30분 넘었으면 전체 새로고침, 10분 넘었으면 실시간 날씨만 갱신 */
   var lastLoad = Date.now();
   document.addEventListener("visibilitychange", function(){
-    if (document.visibilityState === "visible" && Date.now() - lastLoad > 30 * 60 * 1000) {
-      lastLoad = Date.now();
+    if (document.visibilityState !== "visible") return;
+    var now = Date.now();
+    if (now - lastLoad > 30 * 60 * 1000) {
+      lastLoad = now;
       load(false);
+    } else if (liveWxAt && now - liveWxAt > 10 * 60 * 1000) {
+      refreshLiveWeather();
     }
   });
 })();
