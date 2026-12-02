@@ -179,6 +179,14 @@
   .wx-tom .val i{font-style:normal;color:var(--ink-soft);font-weight:400;font-size:12.5px}
   .wx-tom .sub{font-size:10.5px;color:var(--ink-soft);margin-top:2px}
 
+  .wx-badge{
+    display:inline-flex;align-items:center;gap:4px;margin-left:5px;padding:1px 6px;
+    border-radius:999px;background:var(--mint-soft);color:#3F7E5E;font-size:10px;
+    font-weight:600;letter-spacing:.2px;vertical-align:1px;
+  }
+  html[data-theme="dark"] .wx-badge{color:#9FD3B4}
+  .wx-badge .dot{width:5px;height:5px;border-radius:50%;background:var(--mint);flex:none}
+
   .wx-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
   .wx-stat{background:var(--card-soft);border-radius:14px;padding:9px 6px;text-align:center}
   .wx-stat .k{font-size:10px;color:var(--ink-soft);letter-spacing:.2px}
@@ -393,14 +401,81 @@
   function fmtTemp(v){ return (v > 0 ? "" : "") + v; }
 
   /* ---------- weather ---------- */
-  function renderWeather(w){
-    $("wxWhen").textContent = w.place + " · " + w.observed_at;
+  var YANGSAN_WX_URL = "https://api.open-meteo.com/v1/forecast?latitude=35.3350&longitude=129.0372&current=temperature_2m,apparent_temperature,weather_code,relative_humidity_2m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=1";
+
+  /* WMO 날씨 코드 → 한국어 상태 + 아이콘 */
+  function wmoInfo(code){
+    var c = Number(code);
+    if (c === 0) return { icon: "☀️", label: "맑음" };
+    if (c === 1) return { icon: "🌤️", label: "대체로 맑음" };
+    if (c === 2) return { icon: "⛅", label: "구름 조금" };
+    if (c === 3) return { icon: "☁️", label: "흐림" };
+    if (c === 45 || c === 48) return { icon: "🌫️", label: "안개" };
+    if (c === 51 || c === 53 || c === 55) return { icon: "🌦️", label: "이슬비" };
+    if (c === 56 || c === 57) return { icon: "🌧️", label: "어는 이슬비" };
+    if (c === 61 || c === 63 || c === 65) return { icon: "🌧️", label: "비" };
+    if (c === 66 || c === 67) return { icon: "🌧️", label: "어는 비" };
+    if (c === 71 || c === 73 || c === 75) return { icon: "🌨️", label: "눈" };
+    if (c === 77) return { icon: "🌨️", label: "싸락눈" };
+    if (c === 80 || c === 81 || c === 82) return { icon: "🌦️", label: "소나기" };
+    if (c === 85 || c === 86) return { icon: "🌨️", label: "눈 소나기" };
+    if (c === 95) return { icon: "⛈️", label: "천둥번개" };
+    if (c === 96 || c === 99) return { icon: "⛈️", label: "우박 동반 천둥번개" };
+    return { icon: "🌡️", label: "날씨" };
+  }
+
+  function roundOrNull(v){ return (typeof v === "number" && isFinite(v)) ? Math.round(v) : null; }
+
+  /* 양산 실시간 날씨(Open-Meteo) — 실패하면 null을 돌려주고 아침 데이터로 대체합니다 */
+  function fetchLiveWeather(){
+    return fetch(YANGSAN_WX_URL, { cache: "no-store" })
+      .then(function(res){
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function(j){
+        var c = (j && j.current) || {}, d = (j && j.daily) || {};
+        var temp = roundOrNull(c.temperature_2m);
+        if (temp === null) throw new Error("current.temperature_2m 없음");
+        var info = wmoInfo(c.weather_code);
+        var hhmm = String(c.time || "").slice(11, 16);
+        return {
+          observed_at: "실시간 · " + (hhmm || "방금") + " 기준",
+          temp: temp,
+          feels: roundOrNull(c.apparent_temperature),
+          humidity: roundOrNull(c.relative_humidity_2m),
+          icon: info.icon,
+          condition: info.label,
+          high: roundOrNull((d.temperature_2m_max || [])[0]),
+          low: roundOrNull((d.temperature_2m_min || [])[0]),
+          rain: roundOrNull((d.precipitation_probability_max || [])[0])
+        };
+      });
+  }
+
+  function renderWeather(w, live){
+    w = w || {};
     var n = w.now || {}, t = w.today || {}, tm = w.tomorrow || {}, a = w.air || {};
+    $("wxWhen").textContent = live
+      ? (w.place || "경남 양산") + " · " + live.observed_at
+      : ((w.place || "") + (w.observed_at ? " · " + w.observed_at : ""));
+
+    var curTemp = live ? live.temp : n.temp;
+    var feels = (live && live.feels !== null) ? live.feels : (!live ? n.feels : null);
+    var icon = live ? (!live.icon ? n.icon : live.icon) : n.icon;
+    var cond = live ? (!live.condition ? n.condition : live.condition) : n.condition;
+    var humidity = (live && live.humidity !== null) ? live.humidity : (!live ? n.humidity : null);
+    var high = (live && live.high !== null) ? live.high : t.high;
+    var low = (live && live.low !== null) ? live.low : t.low;
+    var rain = (live && live.rain !== null) ? live.rain : t.rain;
+
     var html = "";
     html += '<div class="wx-top">';
     html +=   '<div class="wx-now">';
-    html +=     '<div class="wx-temp">' + esc(n.temp) + '<span>°</span></div>';
-    html +=     '<div class="wx-cond">' + esc(n.icon || "") + ' <b>' + esc(n.condition) + '</b> · 체감 ' + esc(n.feels) + '°</div>';
+    html +=     '<div class="wx-temp">' + esc(curTemp) + '<span>°</span></div>';
+    html +=     '<div class="wx-cond">' + esc(icon || "") + ' <b>' + esc(cond) + '</b>' +
+                  (feels !== null && feels !== undefined ? ' · 체감 ' + esc(feels) + '°' : '') +
+                  (live ? ' <span class="wx-badge"><span class="dot"></span>실시간</span>' : '') + '</div>';
     html +=   '</div>';
     html +=   '<div class="wx-tom">';
     html +=     '<div class="lbl">' + esc(tm.label || "내일") + '</div>';
@@ -410,9 +485,9 @@
     html += '</div>';
 
     html += '<div class="wx-stats">';
-    html +=   '<div class="wx-stat"><div class="k">오늘 최고/최저</div><div class="v">' + esc(t.high) + '° / ' + esc(t.low) + '°</div></div>';
-    html +=   '<div class="wx-stat"><div class="k">습도</div><div class="v">' + esc(n.humidity) + '%</div></div>';
-    html +=   '<div class="wx-stat"><div class="k">바람</div><div class="v">' + esc(n.wind) + '</div></div>';
+    html +=   '<div class="wx-stat"><div class="k">오늘 최고/최저</div><div class="v">' + esc(high) + '° / ' + esc(low) + '°</div></div>';
+    html +=   '<div class="wx-stat"><div class="k">강수 확률</div><div class="v">' + (rain === null || rain === undefined ? '—' : esc(rain) + '%') + '</div></div>';
+    html +=   '<div class="wx-stat"><div class="k">습도</div><div class="v">' + (humidity === null || humidity === undefined ? '—' : esc(humidity) + '%') + '</div></div>';
     html += '</div>';
 
     html += '<div class="air">';
@@ -430,7 +505,8 @@
     $("weatherBody").innerHTML = html;
 
     var attr = [];
-    if (w.attribution) attr.push('<a href="' + esc(w.attribution.url) + '" target="_blank" rel="noopener">' + esc(w.attribution.label) + '</a>');
+    if (live) attr.push('<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>');
+    else if (w.attribution) attr.push('<a href="' + esc(w.attribution.url) + '" target="_blank" rel="noopener">' + esc(w.attribution.label) + '</a>');
     if (w.air_attribution) attr.push('<a href="' + esc(w.air_attribution.url) + '" target="_blank" rel="noopener">' + esc(w.air_attribution.label) + '</a>');
     $("attr").innerHTML = attr.join(" · ");
   }
@@ -509,17 +585,26 @@
     $("errBox").classList.remove("on");
     if (manual) setStamp("새로 불러오는 중…");
 
+    /* 실시간 날씨는 아침 데이터와 동시에 요청하고, 오면 날씨 카드만 다시 그립니다 */
+    var liveP = fetchLiveWeather().catch(function(err){
+      if (window.console && console.info) console.info("[써니 데일리] 실시간 날씨를 못 받아 아침 데이터로 표시해요:", err && err.message);
+      return null;
+    });
+
     fetch("./data/daily.json?t=" + Date.now(), { cache: "no-store" })
       .then(function(res){
         if (!res.ok) throw new Error("HTTP " + res.status);
         return res.json();
       })
       .then(function(d){
-        if (d.weather) renderWeather(d.weather);
+        if (d.weather) renderWeather(d.weather, null);
         if (d.news) renderNews(d.news);
         if (d.schedule) renderPlan(d.schedule);
         var when = d.updated_at ? fmtStamp(d.updated_at) : fmtStamp(new Date().toISOString());
         setStamp("마지막 업데이트 · " + when);
+        return liveP.then(function(live){
+          if (live && d.weather) renderWeather(d.weather, live);
+        });
       })
       .catch(function(err){
         $("errBox").classList.add("on");
