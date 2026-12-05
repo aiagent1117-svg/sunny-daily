@@ -274,6 +274,7 @@
   .fx-chg .num{font-weight:700}
   .fx-chg.down .num{color:var(--down)}
   .fx-chg.up .num{color:var(--up)}
+  .fx-chg.flat .num{color:var(--ink-soft)}
   .fx-chg .base{color:var(--ink-soft);font-size:9.5px}
   .fx-note{font-size:10.8px;color:var(--ink-soft);margin-top:6px;line-height:1.45}
 
@@ -559,12 +560,12 @@
       html += '</div>';
     }
     if (p && p.exchange) {
-      var e = p.exchange, dir = e.direction === "up" ? "up" : "down";
+      var e = p.exchange, dir = e.direction === "up" ? "up" : (e.direction === "flat" ? "flat" : "down");
       html += '<div class="fx">';
       html +=   '<div class="fx-l"><div class="k">' + esc(e.pair) + '</div><div class="u">' + esc(e.unit) + '</div></div>';
       html +=   '<div class="fx-v">' + esc(e.value) + '<span>원</span></div>';
-      html +=   '<div class="fx-chg ' + dir + '"><div class="num">' + (dir === "up" ? "▲ " : "▼ ") + esc(String(e.change).replace("-","")) + '원</div>';
-      html +=   '<div class="base">' + esc(e.change_pct) + ' · 전일 대비</div></div>';
+      html +=   '<div class="fx-chg ' + dir + '"><div class="num">' + (dir === "up" ? "▲ " : (dir === "flat" ? "" : "▼ ")) + esc(String(e.change).replace("-","")) + '원</div>';
+      html +=   '<div class="base">' + (dir === "flat" ? "변동 없음" : esc(e.change_pct) + ' · 전일 대비') + '</div></div>';
       html += '</div>';
       if (e.basis) html += '<div class="fx-note">' + esc(e.basis) + '</div>';
       if (e.note) html += '<div class="fx-note">' + esc(e.note) + '</div>';
