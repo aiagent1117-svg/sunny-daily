@@ -23,7 +23,7 @@
     "tomorrow": {
       "label": "내일 12/8(화)",
       "icon": "🌦️",
-      "condition": "아침 약한 비, 오후엔 구름 많음",
+      "condition": "약한 비가 하루 종일, 밤엔 구름 많음",
       "high": 14,
       "low": 11,
       "rain": 95,
@@ -39,7 +39,7 @@
       "observed": "12/7 05:00",
       "tomorrow": "내일(경남) 좋음"
     },
-    "outfit": "아침 13°·낮 15°로 12월치고 포근하지만 오후 2시부터 9시까지 강한 비가 쏟아져요. 우산과 방수 겉옷, 젖어도 되는 신발을 챙기고 급한 볼일은 오전에 끝내 두세요. 바람은 북동 15km/h로 약하고 미세먼지는 좋음이에요.",
+    "outfit": "12월치고 포근한 가운데 오후 2시부터 9시까지 강한 비가 쏟아져요. 우산과 방수 겉옷, 젖어도 되는 신발을 챙기고 급한 볼일은 오전에 끝내 두세요. 바람은 북동 15km/h로 약하고 미세먼지는 좋음이에요.",
     "attribution": {
       "label": " Weather",
       "url": "https://developer.apple.com/weatherkit/data-source-attribution/"
