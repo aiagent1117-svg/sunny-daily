@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>써니 데일리</title>
-<meta name="description" content="매일 아침 6시, 써니님을 위한 날씨 · 뉴스 · 일정 · 환율 한 화면.">
+<meta name="description" content="매일 아침 6시, 써니님을 위한 날씨 · 오늘의 운세 · 뉴스 · 일정 · 환율 한 화면.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="써니 데일리">
@@ -157,6 +157,7 @@
   .card:nth-of-type(1){animation-delay:.02s}
   .card:nth-of-type(2){animation-delay:.08s}
   .card:nth-of-type(3){animation-delay:.14s}
+  .card:nth-of-type(4){animation-delay:.2s}
   @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   .card-head{display:flex;align-items:center;gap:7px;margin-bottom:14px}
   .card-head .emoji{font-size:16px;line-height:1}
@@ -165,19 +166,12 @@
 
   /* weather */
   .wx-top{display:flex;align-items:flex-start;gap:12px}
-  .wx-now{flex:none}
+  .wx-now{flex:none;min-width:0}
   .wx-temp{font-size:46px;font-weight:700;letter-spacing:-2.5px;line-height:1}
   .wx-temp span{font-size:26px;font-weight:400;letter-spacing:0;vertical-align:6px;margin-left:1px}
   .wx-cond{font-size:12.5px;color:var(--ink-soft);margin-top:6px}
   .wx-cond b{color:var(--ink);font-weight:600}
-  .wx-tom{
-    margin-left:auto;background:var(--card-soft);border:1px solid var(--line);border-radius:18px;
-    padding:10px 13px;text-align:right;min-width:124px;
-  }
-  .wx-tom .lbl{font-size:10.5px;color:var(--ink-soft);letter-spacing:.2px}
-  .wx-tom .val{font-size:15.5px;font-weight:700;margin-top:3px}
-  .wx-tom .val i{font-style:normal;color:var(--ink-soft);font-weight:400;font-size:12.5px}
-  .wx-tom .sub{font-size:10.5px;color:var(--ink-soft);margin-top:2px}
+  .wx-nowmeta{font-size:11.5px;color:var(--ink-soft);margin-top:6px}
 
   .wx-badge{
     display:inline-flex;align-items:center;gap:4px;margin-left:5px;padding:1px 6px;
@@ -187,10 +181,13 @@
   html[data-theme="dark"] .wx-badge{color:#9FD3B4}
   .wx-badge .dot{width:5px;height:5px;border-radius:50%;background:var(--mint);flex:none}
 
-  .wx-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
-  .wx-stat{background:var(--card-soft);border-radius:14px;padding:9px 6px;text-align:center}
-  .wx-stat .k{font-size:10px;color:var(--ink-soft);letter-spacing:.2px}
-  .wx-stat .v{font-size:12.5px;font-weight:600;margin-top:2px}
+  .wx-days{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:15px}
+  .wx-day{background:var(--card-soft);border:1px solid var(--line);border-radius:16px;padding:10px 11px;min-width:0}
+  .wx-day-h{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--ink-soft);letter-spacing:.1px;white-space:nowrap}
+  .wx-day-h .ico{font-size:15px;line-height:1;margin-left:auto}
+  .wx-day-temp{font-size:17px;font-weight:700;margin-top:5px;letter-spacing:-.3px;line-height:1.2}
+  .wx-day-temp i{font-style:normal;font-size:12.5px;font-weight:400;color:var(--ink-soft)}
+  .wx-day-sub{font-size:10.8px;color:var(--ink-soft);margin-top:3px;line-height:1.4;word-break:keep-all}
 
   .air{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
   .air-chip{
@@ -210,6 +207,35 @@
     font-size:12.5px;line-height:1.5;color:var(--ink);
   }
   .outfit .oico{font-size:14px;line-height:1.35;flex:none}
+  .wx-tip{
+    display:flex;gap:8px;align-items:flex-start;margin-top:8px;
+    background:var(--gold-soft);border-radius:14px;padding:9px 12px;
+    font-size:11.5px;line-height:1.5;color:var(--ink);
+  }
+  .wx-tip .wico{font-size:13px;line-height:1.4;flex:none}
+
+  /* fortune */
+  .fc-sign{
+    display:inline-flex;align-items:center;gap:6px;background:var(--gold-soft);color:#8A6526;
+    border-radius:999px;padding:4px 11px;font-size:11.5px;font-weight:600;
+  }
+  html[data-theme="dark"] .fc-sign{color:#EAC58A}
+  .fc-sign .em{font-size:14px;line-height:1}
+  .fc-msg{margin:11px 0 0;font-size:15.5px;font-weight:700;line-height:1.5;letter-spacing:-.2px;word-break:keep-all}
+  .fc-lucky{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}
+  .fc-lucky-box{background:var(--card-soft);border:1px solid var(--line);border-radius:16px;padding:10px 12px;min-width:0}
+  .fc-lucky-box .k{font-size:10.5px;color:var(--ink-soft);letter-spacing:.2px}
+  .fc-lucky-box .v{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700;margin-top:4px;line-height:1.35;word-break:keep-all}
+  .fc-swatch{width:14px;height:14px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.08);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+  .fc-num{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:999px;background:var(--peach-soft);color:#B86A45;font-size:14px;font-weight:700;flex:none}
+  html[data-theme="dark"] .fc-num{color:#F3B393}
+  .fc-tip{
+    display:flex;gap:8px;align-items:flex-start;margin-top:9px;
+    background:var(--mint-soft);border-radius:16px;padding:11px 13px;
+    font-size:12.5px;line-height:1.5;color:var(--ink);
+  }
+  .fc-tip .ico{flex:none;line-height:1.35}
+  .fc-note{margin-top:9px;font-size:10px;color:var(--ink-soft);opacity:.8;text-align:right}
 
   /* news */
   .news-item{padding:13px 0;border-top:1px dashed var(--line)}
@@ -232,11 +258,6 @@
   .news-title a:active{opacity:.6}
   .news-sum{margin:5px 0 0;font-size:12.3px;line-height:1.55;color:var(--ink-soft)}
   .news-src{margin-top:5px;font-size:10.5px;color:var(--ink-soft);opacity:.85}
-  .life-note{
-    display:flex;gap:8px;margin-top:14px;background:var(--card-soft);border:1px solid var(--line);
-    border-radius:14px;padding:10px 12px;font-size:11.8px;line-height:1.5;color:var(--ink-soft);
-  }
-  .life-note b{color:var(--ink);font-weight:600}
 
   /* schedule */
   .trip{
@@ -255,14 +276,6 @@
   .trip-dates{font-size:12px;color:var(--ink-soft);margin-top:2px}
   .trip-flights{font-size:12px;line-height:1.5;margin-top:10px;color:var(--ink)}
   .trip-stays{font-size:11.5px;line-height:1.5;color:var(--ink-soft);margin-top:3px}
-
-  .todo-list{margin-top:14px;display:flex;flex-direction:column;gap:9px}
-  .todo{display:flex;gap:11px;align-items:flex-start;background:var(--card-soft);border-radius:16px;padding:11px 12px}
-  .todo .t-emoji{width:28px;height:28px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:13px;flex:none;box-shadow:0 2px 6px rgba(126,92,60,.08)}
-  .todo .t-body{min-width:0;flex:1}
-  .todo .t-title{font-size:13px;font-weight:600;line-height:1.4}
-  .todo .t-detail{font-size:11.5px;color:var(--ink-soft);line-height:1.45;margin-top:2px}
-  .todo .t-when{flex:none;font-size:10px;color:var(--ink-soft);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin-top:1px}
 
   .fx{display:flex;align-items:center;gap:12px;margin-top:15px;padding-top:14px;border-top:1px dashed var(--line)}
   .fx-l{flex:none}
@@ -314,7 +327,7 @@
       <div class="hero-hello">SUNNY DAILY</div>
       <div class="hero-name" id="greeting">좋은 하루예요, 써니님 <small>☀️</small></div>
       <div class="hero-date" id="todayLabel">오늘</div>
-      <div class="hero-line"><span class="dot"></span><span>오늘의 날씨 · 소식 · 일정을 모아 두었어요</span></div>
+      <div class="hero-line"><span class="dot"></span><span>오늘의 날씨 · 운세 · 소식 · 일정을 모아 두었어요</span></div>
     </div>
   </section>
 
@@ -335,6 +348,16 @@
       <span class="aside" id="wxWhen">불러오는 중…</span>
     </div>
     <div id="weatherBody"><div class="skel">날씨를 불러오고 있어요…</div></div>
+  </section>
+
+  <!-- 오늘의 운세 -->
+  <section class="card" id="fortuneCard" aria-label="오늘의 운세">
+    <div class="card-head">
+      <span class="emoji">🔮</span>
+      <h2>오늘의 운세</h2>
+      <span class="aside" id="fortuneWhen"></span>
+    </div>
+    <div id="fortuneBody"><div class="skel">오늘의 운세를 준비하고 있어요…</div></div>
   </section>
 
   <!-- 뉴스 -->
@@ -462,13 +485,15 @@
       : ((w.place || "") + (w.observed_at ? " · " + w.observed_at : ""));
 
     var curTemp = live ? live.temp : n.temp;
-    var feels = (live && live.feels !== null) ? live.feels : (!live ? n.feels : null);
-    var icon = live ? (!live.icon ? n.icon : live.icon) : n.icon;
-    var cond = live ? (!live.condition ? n.condition : live.condition) : n.condition;
-    var humidity = (live && live.humidity !== null) ? live.humidity : (!live ? n.humidity : null);
-    var high = (live && live.high !== null) ? live.high : t.high;
-    var low = (live && live.low !== null) ? live.low : t.low;
-    var rain = (live && live.rain !== null) ? live.rain : t.rain;
+    var feels = live ? live.feels : n.feels;
+    var icon = live ? (live.icon || n.icon) : n.icon;
+    var cond = live ? (live.condition || n.condition) : n.condition;
+    var humidity = live ? live.humidity : n.humidity;
+    var wind = n.wind || "";
+
+    var high = (live && live.high !== null && live.high !== undefined) ? live.high : t.high;
+    var low = (live && live.low !== null && live.low !== undefined) ? live.low : t.low;
+    var rain = (live && live.rain !== null && live.rain !== undefined) ? live.rain : t.rain;
 
     var html = "";
     html += '<div class="wx-top">';
@@ -478,18 +503,27 @@
                   (feels !== null && feels !== undefined ? ' · 체감 ' + esc(feels) + '°' : '') +
                   (live ? ' <span class="wx-badge"><span class="dot"></span>실시간</span>' : '') + '</div>';
     html +=   '</div>';
-    html +=   '<div class="wx-tom">';
-    html +=     '<div class="lbl">' + esc(tm.label || "내일") + '</div>';
-    html +=     '<div class="val">' + esc(tm.icon || "") + ' ' + esc(tm.high) + '° <i>/ ' + esc(tm.low) + '°</i></div>';
-    html +=     '<div class="sub">' + esc(tm.condition) + ' · 강수 ' + esc(tm.rain) + '%</div>';
+    html += '</div>';
+
+    html += '<div class="wx-days">';
+    html +=   '<div class="wx-day">';
+    html +=     '<div class="wx-day-h"><span>' + esc(t.label || "오늘") + '</span><span class="ico">' + esc(t.icon || "") + '</span></div>';
+    html +=     '<div class="wx-day-temp">' + esc(high) + '° <i>/ ' + esc(low) + '°</i></div>';
+    html +=     '<div class="wx-day-sub">' + esc(t.condition || "") +
+                  (rain === null || rain === undefined ? "" : " · 강수 " + esc(rain) + "%") + '</div>';
+    html +=   '</div>';
+    html +=   '<div class="wx-day">';
+    html +=     '<div class="wx-day-h"><span>' + esc(tm.label || "내일") + '</span><span class="ico">' + esc(tm.icon || "") + '</span></div>';
+    html +=     '<div class="wx-day-temp">' + esc(tm.high) + '° <i>/ ' + esc(tm.low) + '°</i></div>';
+    html +=     '<div class="wx-day-sub">' + esc(tm.condition || "") +
+                  (tm.rain === null || tm.rain === undefined ? "" : " · 강수 " + esc(tm.rain) + "%") + '</div>';
     html +=   '</div>';
     html += '</div>';
 
-    html += '<div class="wx-stats">';
-    html +=   '<div class="wx-stat"><div class="k">오늘 최고/최저</div><div class="v">' + esc(high) + '° / ' + esc(low) + '°</div></div>';
-    html +=   '<div class="wx-stat"><div class="k">강수 확률</div><div class="v">' + (rain === null || rain === undefined ? '—' : esc(rain) + '%') + '</div></div>';
-    html +=   '<div class="wx-stat"><div class="k">습도</div><div class="v">' + (humidity === null || humidity === undefined ? '—' : esc(humidity) + '%') + '</div></div>';
-    html += '</div>';
+    var meta = [];
+    if (humidity !== null && humidity !== undefined) meta.push("습도 " + humidity + "%");
+    if (wind) meta.push("바람 " + wind);
+    if (meta.length) html += '<div class="wx-nowmeta">' + esc(meta.join(" · ")) + '</div>';
 
     html += '<div class="air">';
     html +=   '<span class="air-chip"><span class="dot ' + gradeClass(a.pm10_grade) + '"></span>미세먼지 <b>' + esc(a.pm10_grade) + '</b> ' + esc(a.pm10) + '</span>';
@@ -499,6 +533,9 @@
 
     if (w.outfit) {
       html += '<div class="outfit"><span class="oico">👕</span><span>' + esc(w.outfit) + '</span></div>';
+    }
+    if (w.tip) {
+      html += '<div class="wx-tip"><span class="wico">⚠️</span><span>' + esc(w.tip) + '</span></div>';
     }
     if (a.station) {
       html += '<div class="fx-note" style="margin-top:8px">' + esc(a.station) + ' · ' + esc(a.observed) + ' 관측</div>';
@@ -510,6 +547,42 @@
     else if (w.attribution) attr.push('<a href="' + esc(w.attribution.url) + '" target="_blank" rel="noopener">' + esc(w.attribution.label) + '</a>');
     if (w.air_attribution) attr.push('<a href="' + esc(w.air_attribution.url) + '" target="_blank" rel="noopener">' + esc(w.air_attribution.label) + '</a>');
     $("attr").innerHTML = attr.join(" · ");
+  }
+
+  /* ---------- fortune ---------- */
+  function renderFortune(f){
+    var card = $("fortuneCard"), body = $("fortuneBody");
+    if (!card || !body) return;
+    if (!f || (!f.message && !f.tip && !f.sign)) {
+      card.style.display = "none";
+      return;
+    }
+    card.style.display = "";
+    $("fortuneWhen").textContent = f.date_label || "";
+
+    var html = "";
+    html += '<span class="fc-sign"><span class="em">' + esc(f.emoji || "✨") + '</span>' + esc(f.sign || "오늘의 별자리") + '</span>';
+    if (f.message) html += '<p class="fc-msg">' + esc(f.message) + '</p>';
+
+    var color = f.lucky_color || "";
+    var num = (f.lucky_number === null || f.lucky_number === undefined) ? "" : String(f.lucky_number);
+    if (color || num) {
+      html += '<div class="fc-lucky">';
+      if (color) {
+        var hex = /^#[0-9a-fA-F]{6}$/.test(String(f.lucky_color_hex || "")) ? String(f.lucky_color_hex) : "";
+        html += '<div class="fc-lucky-box"><div class="k">행운의 색</div><div class="v">' +
+                  (hex ? '<span class="fc-swatch" style="background:' + hex + '"></span>' : '<span class="fc-swatch"></span>') +
+                  esc(color) + '</div></div>';
+      }
+      if (num) {
+        html += '<div class="fc-lucky-box"><div class="k">행운의 숫자</div><div class="v"><span class="fc-num">' + esc(num) + '</span></div></div>';
+      }
+      html += '</div>';
+    }
+
+    if (f.tip) html += '<div class="fc-tip"><span class="ico">💡</span><span><b>오늘의 팁</b> · ' + esc(f.tip) + '</span></div>';
+    html += '<div class="fc-note">재미로 보는 오늘의 운세예요 ✨</div>';
+    body.innerHTML = html;
   }
 
   /* ---------- news ---------- */
@@ -525,9 +598,6 @@
       html +=   '<div class="news-src">' + esc(it.source) + ' · 원문 보기 →</div>';
       html += '</article>';
     });
-    if (nw && nw.life_note) {
-      html += '<div class="life-note"><span>💡</span><span><b>생활 체크</b> · ' + esc(nw.life_note) + '</span></div>';
-    }
     $("newsBody").innerHTML = html || '<div class="skel">오늘은 정리된 소식이 없어요.</div>';
   }
 
@@ -541,22 +611,8 @@
       html +=   '<div class="trip-emoji">' + esc(t.emoji) + '</div>';
       html +=   '<div class="trip-title">' + esc(t.title) + '</div>';
       html +=   '<div class="trip-dates">' + esc(t.dates) + '</div>';
-      html +=   '<div class="trip-flights">' + esc(t.flights) + '</div>';
-      html +=   '<div class="trip-stays">' + esc(t.stays) + '</div>';
-      html += '</div>';
-    }
-    var todos = (p && p.todos) || [];
-    if (todos.length) {
-      html += '<div class="todo-list">';
-      todos.forEach(function(td){
-        html += '<div class="todo">';
-        html +=   '<div class="t-emoji">' + esc(td.emoji) + '</div>';
-        html +=   '<div class="t-body"><div class="t-title">' + esc(td.title) + '</div>';
-        if (td.detail) html += '<div class="t-detail">' + esc(td.detail) + '</div>';
-        html +=   '</div>';
-        if (td.when) html += '<div class="t-when">' + esc(td.when) + '</div>';
-        html += '</div>';
-      });
+      if (t.flights) html += '<div class="trip-flights">' + esc(t.flights) + '</div>';
+      if (t.stays) html += '<div class="trip-stays">' + esc(t.stays) + '</div>';
       html += '</div>';
     }
     if (p && p.exchange) {
@@ -614,6 +670,7 @@
       .then(function(d){
         baseWeather = d.weather || null;
         if (d.weather) renderWeather(d.weather, null);
+        renderFortune(d.fortune || null);
         if (d.news) renderNews(d.news);
         if (d.schedule) renderPlan(d.schedule);
         var when = d.updated_at ? fmtStamp(d.updated_at) : fmtStamp(new Date().toISOString());
